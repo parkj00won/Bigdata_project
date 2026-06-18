@@ -201,7 +201,7 @@ st.divider()
 # -----------------------------
 st.subheader("🧭 서비스 구성")
 
-g1, g2, g3 = st.columns(3)
+g1, g2, g3, g4 = st.columns(4)
 
 with g1:
     st.markdown(
@@ -223,8 +223,8 @@ with g2:
         <div class="section-card">
             <div class="card-title">2. 시각화</div>
             <div class="card-text">
-                자치구별 신고건수 TOP10, 월별 추이, 계절별 평균,
-                분야별 신고 현황을 그래프로 확인합니다.
+                자치구별 신고건수 TOP10, 월별 추이,
+                분야별 신고 현황, 인구 보정 신고밀도를 그래프로 확인합니다.
             </div>
         </div>
         """,
@@ -239,6 +239,20 @@ with g3:
             <div class="card-text">
                 사용자가 연도, 월, 자치구를 선택하면 예상 신고건수,
                 신고집중도점수, 불편위험등급을 확인할 수 있습니다.
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
+
+with g4:
+    st.markdown(
+        """
+        <div class="section-card">
+            <div class="card-title">4. 우리동네 민원 MBTI</div>
+            <div class="card-text">
+                자치구별 신고 패턴을 6가지 유형으로 분류해
+                우리 동네의 민원 성격을 직관적으로 확인합니다.
             </div>
         </div>
         """,
@@ -276,19 +290,3 @@ st.markdown(
     """
 )
 
-st.divider()
-
-# -----------------------------
-# How to use
-# -----------------------------
-st.subheader("🚀 사용 방법")
-
-st.markdown(
-    """
-    왼쪽 사이드바에서 페이지를 선택하세요.
-
-    1. **EDA**: 데이터 구조와 전처리 과정을 확인합니다.  
-    2. **시각화**: 자치구별·월별·분야별 신고 패턴을 확인합니다.  
-    3. **모델/서비스**: 연도, 월, 자치구를 선택해 불편 위험등급을 확인합니다.
-    """
-)

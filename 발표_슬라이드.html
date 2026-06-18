@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>서울 불편진단소 발표</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; background: #111; overflow: hidden; }
+
+  .slide {
+    display: none;
+    width: 100vw; height: 100vh;
+    padding: 56px 72px;
+    flex-direction: column;
+    justify-content: center;
+    background: #fff;
+    position: relative;
+  }
+  .slide.active { display: flex; }
+
+  /* ── 슬라이드 1 타이틀 ── */
+  .slide-cover {
+    background: linear-gradient(140deg, #0f1b35 0%, #1a3a6b 60%, #0f3460 100%);
+    color: white;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+  .cover-icon { font-size: 72px; margin-bottom: 16px; }
+  .cover-title { font-size: 58px; font-weight: 900; letter-spacing: -1px; margin-bottom: 16px; }
+  .cover-sub { font-size: 20px; color: #aac8ff; line-height: 1.7; margin-bottom: 36px; }
+  .cover-tags { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 44px; }
+  .tag { display: inline-block; padding: 5px 14px; border-radius: 99px; font-size: 14px; font-weight: 600; }
+  .cover-author { color: #99b3cc; font-size: 17px; }
+
+  /* ── 공통 헤더 ── */
+  .slide-header {
+    font-size: 30px; font-weight: 900; color: #0f1b35;
+    border-bottom: 4px solid #e05c2a;
+    padding-bottom: 12px; margin-bottom: 32px;
+  }
+
+  /* ── 그리드 ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; }
+
+  /* ── 카드 ── */
+  .card {
+    background: #f7f9ff; border-radius: 16px;
+    padding: 22px 24px; border: 1px solid #dde3f5;
+  }
+  .card-title { font-size: 15px; font-weight: 800; color: #1a1a2e; margin-bottom: 8px; }
+  .card-body { font-size: 14px; color: #666; line-height: 1.7; }
+
+  /* ── 강조박스 ── */
+  .highlight {
+    background: #fff3e0;
+    border-left: 5px solid #e05c2a;
+    padding: 14px 20px;
+    border-radius: 0 10px 10px 0;
+    margin: 12px 0;
+  }
+  .highlight p { font-size: 17px; font-weight: 700; color: #333; line-height: 1.7; }
+
+  /* ── 이미지 자리 ── */
+  .img-box {
+    border: 2px dashed #c8d0e8;
+    border-radius: 14px;
+    background: #f4f6ff;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    color: #8899bb; font-size: 15px; gap: 6px;
+    min-height: 200px;
+  }
+  .img-box .icon { font-size: 30px; }
+
+  /* ── 테이블 ── */
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 15px; }
+  th { background: #0f1b35; color: #fff; padding: 11px 14px; text-align: left; font-weight: 700; }
+  td { padding: 11px 14px; border-bottom: 1px solid #eee; line-height: 1.6; }
+  tr:nth-child(even) td { background: #f8f9ff; }
+
+  /* ── 데모 스텝 ── */
+  .step { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 24px; }
+  .step-num {
+    background: #e05c2a; color: #fff;
+    width: 38px; height: 38px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 18px; flex-shrink: 0; margin-top: 2px;
+  }
+  .step-text strong { display: block; font-size: 17px; font-weight: 800; margin-bottom: 3px; }
+  .step-text span { font-size: 15px; color: #666; }
+
+  /* ── 큰 숫자 ── */
+  .big-num { font-size: 68px; font-weight: 900; color: #e05c2a; line-height: 1; }
+  .big-label { font-size: 13px; color: #999; margin-top: 4px; }
+
+  /* ── 결론 박스 ── */
+  .conclusion-box {
+    background: linear-gradient(135deg, #fff3e0, #ffecd6);
+    border: 2px solid #f5a623;
+    border-radius: 16px; padding: 28px 32px; margin-bottom: 28px;
+  }
+  .conclusion-box .key-icon { font-size: 28px; margin-bottom: 10px; }
+  .conclusion-box .key-title { font-size: 14px; font-weight: 700; color: #e05c2a; margin-bottom: 8px; letter-spacing: 0.5px; }
+  .conclusion-box .key-body { font-size: 21px; font-weight: 800; color: #1a1a2e; line-height: 1.5; }
+
+  /* ── 슬라이드 카운터 & 내비 ── */
+  .counter {
+    position: absolute; bottom: 24px; right: 40px;
+    font-size: 13px; color: #bbb;
+  }
+  .nav-bar {
+    position: fixed; bottom: 22px; left: 50%;
+    transform: translateX(-50%);
+    display: flex; gap: 10px; z-index: 100;
+  }
+  .nav-bar button {
+    padding: 9px 22px; border: none; border-radius: 8px;
+    cursor: pointer; font-size: 15px; font-weight: 700;
+    background: #e05c2a; color: #fff;
+    box-shadow: 0 4px 12px rgba(224,92,42,0.35);
+    transition: background 0.15s;
+  }
+  .nav-bar button:hover { background: #c04a20; }
+
+  /* ── 색상 유틸 ── */
+  .text-accent { color: #e05c2a; }
+  .text-muted  { color: #666; font-size: 15px; }
+  h3.sec { font-size: 18px; font-weight: 800; color: #0f1b35; margin-bottom: 14px; }
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════
+     슬라이드 1 — 제목
+════════════════════════════════════ -->
+<div class="slide slide-cover active" id="s1">
+  <div class="cover-icon">🗺️</div>
+  <div class="cover-title">서울 불편진단소</div>
+  <div class="cover-sub">
+    민원 데이터 기반 자치구별 불편 스트레스 예보 서비스<br>
+    연도 · 월 · 자치구 입력 → 예상 신고건수 & 민원 위험등급
+  </div>
+  <div class="cover-tags">
+    <span class="tag" style="background:#e05c2a33;color:#ff9a7a;">#민원데이터</span>
+    <span class="tag" style="background:#4caf5033;color:#7ec87e;">#RandomForest</span>
+    <span class="tag" style="background:#2196f333;color:#7ac8ff;">#Streamlit</span>
+    <span class="tag" style="background:#9c27b033;color:#cf8fff;">#민원MBTI</span>
+  </div>
+  <div class="cover-author">[이름] 박주원 &nbsp;|&nbsp; [학번] 20232500 &nbsp;|&nbsp; [수업명] 빅데이터분석프로젝트</div>
+  <div class="counter" style="color:#555;">1 / 6</div>
+</div>
+
+<!-- ════════════════════════════════════
+     슬라이드 2 — 문제 정의 & 데이터
+════════════════════════════════════ -->
+<div class="slide" id="s2">
+  <div class="slide-header">문제 정의 &amp; 데이터</div>
+  <div class="grid-2" style="align-items:start;">
+    <div>
+      <h3 class="sec">🎯 풀려는 문제</h3>
+      <div class="highlight" style="margin-bottom:20px;">
+        <p>서울의 민원 신고가<br>어느 자치구, 어느 시기에 집중되는가?</p>
+      </div>
+      <p class="text-muted" style="margin-bottom:6px;">예측 타깃</p>
+      <p style="font-size:17px;font-weight:800;color:#0f1b35;">월별 자치구 불편신고건수</p>
+
+      <div style="margin-top:28px;padding:18px;background:#f0f7ff;border-radius:12px;">
+        <p style="font-size:13px;font-weight:700;color:#1976d2;margin-bottom:10px;">📋 데이터 개요</p>
+        <p style="font-size:14px;color:#444;line-height:1.9;">
+          분석 기간: 2012.08 ~ 2026.05 (166개월)<br>
+          자치구: 25개 &nbsp;|&nbsp; 전처리: Wide → Long format 변환
+        </p>
+      </div>
+    </div>
+    <div>
+      <h3 class="sec">📊 사용한 데이터 (3종)</h3>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card">
+          <div class="card-title">① 서울시 위치별 불편신고건수</div>
+          <div class="card-body">연도·월·자치구별 신고건수 (주요 분석 데이터)</div>
+        </div>
+        <div class="card">
+          <div class="card-title">② 분야별 신고 현황</div>
+          <div class="card-body">서울 전체 월별 분야 집계 (보조 데이터)</div>
+        </div>
+        <div class="card">
+          <div class="card-title">③ 자치구별 등록인구</div>
+          <div class="card-body">인구 보정 밀도 지표 산출에 활용</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="counter">2 / 6</div>
+</div>
+
+<!-- ════════════════════════════════════
+     슬라이드 3 — EDA 발견 & 인사이트
+════════════════════════════════════ -->
+<div class="slide" id="s3">
+  <div class="slide-header">EDA 발견 &amp; 핵심 인사이트</div>
+  <div class="grid-2" style="margin-bottom:20px;">
+    <div>
+      <h3 class="sec">📌 단순 신고건수 TOP10</h3>
+      <div class="img-box" style="height:220px;">
+        <span class="icon">📊</span>
+        <span>자치구별 총 신고건수 바차트 삽입</span>
+        <span style="font-size:13px;color:#aab;">(앱 2번 페이지 캡처)</span>
+      </div>
+      <p style="margin-top:10px;font-size:15px;color:#555;line-height:1.7;">
+        <strong>강남구가 1위</strong><br>
+        → 인구가 많아 자동으로 신고건수↑
+      </p>
+    </div>
+    <div>
+      <h3 class="sec">💡 인구 보정 후 TOP10</h3>
+      <div class="img-box" style="height:220px;">
+        <span class="icon">📊</span>
+        <span>인구 1만 명당 신고건수 바차트 삽입</span>
+        <span style="font-size:13px;color:#aab;">(앱 2번 페이지 캡처)</span>
+      </div>
+      <p style="margin-top:10px;font-size:15px;color:#555;line-height:1.7;">
+        인구 보정 후 <strong>중구가 1위로 역전</strong><br>
+        → 순위가 달라진다
+      </p>
+    </div>
+  </div>
+  <div class="highlight">
+    <p>🔑 핵심 인사이트: 민원이 많이 들어오는 동네 ≠ 인구 대비 밀도가 높은 동네</p>
+  </div>
+  <div class="counter">3 / 6</div>
+</div>
+
+<!-- ════════════════════════════════════
+     슬라이드 4 — 라이브 데모
+════════════════════════════════════ -->
+<div class="slide" id="s4">
+  <div class="slide-header">라이브 데모</div>
+  <div class="grid-2" style="align-items:center;">
+    <div>
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-text">
+          <strong>모델/서비스 페이지 열기</strong>
+          <span>2026년 1월 / 강남구 선택</span>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-text">
+          <strong>예측 결과 확인</strong>
+          <span>예상 신고건수 · 신고집중도점수 · 위험등급<br>인구보정 위험등급 추가 확인</span>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-text">
+          <strong>민원 MBTI 페이지</strong>
+          <span>자치구별 신고 패턴 유형 확인</span>
+        </div>
+      </div>
+      <div style="margin-top:16px;padding:14px 18px;background:#f0fff4;border-radius:10px;border:1px solid #c8e6c9;">
+        <p style="font-size:14px;color:#388e3c;font-weight:700;">
+          ✅ 데모 전 앱 미리 실행 완료 확인
+        </p>
+      </div>
+    </div>
+    <div>
+      <div class="img-box" style="height:340px;">
+        <span class="icon">📱</span>
+        <span>앱 화면 캡처 삽입</span>
+        <span style="font-size:13px;color:#aab;">(모델/서비스 결과 화면)</span>
+      </div>
+    </div>
+  </div>
+  <div class="counter">4 / 6</div>
+</div>
+
+<!-- ════════════════════════════════════
+     슬라이드 5 — 모델 · 특성 · 성능
+════════════════════════════════════ -->
+<div class="slide" id="s5">
+  <div class="slide-header">모델 · 새 특성 · 성능</div>
+  <div class="grid-2" style="align-items:start;">
+    <div>
+      <h3 class="sec">🤖 모델: RandomForest Regressor</h3>
+      <p class="text-muted" style="line-height:1.9;margin-bottom:20px;">
+        범주형 변수(자치구·계절) 직접 사용 가능<br>
+        비선형 패턴 포착 &nbsp;|&nbsp; 앙상블 → 과적합 방지<br>
+        입력: 년도, 월, 자치구, 계절, 분기
+      </p>
+
+      <div style="text-align:center;padding:24px;background:#fff3e0;border-radius:16px;border:2px solid #f5a623;">
+        <p style="font-size:13px;font-weight:700;color:#e05c2a;margin-bottom:8px;letter-spacing:0.5px;">
+          단순 평균 대비 MAE 개선율
+        </p>
+        <div class="big-num">64.7%</div>
+        <div class="big-label">baseline: 자치구별 과거 평균으로만 예측</div>
+      </div>
+    </div>
+    <div>
+      <h3 class="sec">✨ 새로 만든 파생변수 (3가지)</h3>
+      <table>
+        <tr>
+          <th>파생변수</th>
+          <th>정의 &amp; 목적</th>
+        </tr>
+        <tr>
+          <td><strong>민원 스트레스 등급</strong></td>
+          <td>30·70 퍼센타일 기준<br>낮음 / 보통 / 높음</td>
+        </tr>
+        <tr>
+          <td><strong>인구 1만 명당<br>신고건수</strong></td>
+          <td>인구 규모 편향 제거<br>밀도 비교 지표</td>
+        </tr>
+        <tr>
+          <td><strong>민원 MBTI</strong></td>
+          <td>변동성지수·관리우선횟수<br>기반 6가지 유형화</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+  <div class="counter">5 / 6</div>
+</div>
+
+<!-- ════════════════════════════════════
+     슬라이드 6 — 결론 & 한계
+════════════════════════════════════ -->
+<div class="slide" id="s6">
+  <div class="slide-header">결론 &amp; 한계</div>
+  <div style="max-width:860px;">
+    <div class="conclusion-box">
+      <div class="key-icon">🔑</div>
+      <div class="key-title">핵심 결론</div>
+      <div class="key-body">
+        단순 신고건수 순위와 인구 보정 신고밀도 순위는 다를 수 있다.<br>
+        <span style="font-size:16px;font-weight:400;color:#555;">→ 민원을 이해할 때 인구 규모를 함께 고려해야 한다.</span>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card" style="border-color:#ffcdd2;background:#fff8f8;">
+        <div class="card-title" style="color:#c62828;font-size:16px;">⚠️ 한계</div>
+        <div class="card-body" style="line-height:1.9;">
+          분야별 신고 데이터가 서울 전체 단위<br>
+          → 특정 자치구의 민원 분야를 특정하기 어려움
+        </div>
+      </div>
+      <div class="card" style="border-color:#c8e6c9;background:#f6fff8;">
+        <div class="card-title" style="color:#2e7d32;font-size:16px;">🚀 향후 과제</div>
+        <div class="card-body" style="line-height:1.9;">
+          자치구별 분야 데이터 + 생활인구 추가<br>
+          → 더 정교한 민원 스트레스 예보 서비스
+        </div>
+      </div>
+    </div>
+    <p style="text-align:center;margin-top:36px;font-size:26px;color:#aaa;font-weight:700;">감사합니다 🙏</p>
+  </div>
+  <div class="counter">6 / 6</div>
+</div>
+
+<!-- ════════════════════════════════════
+     내비게이션 버튼
+════════════════════════════════════ -->
+<div class="nav-bar">
+  <button onclick="go(-1)">◀ 이전</button>
+  <button onclick="go(1)">다음 ▶</button>
+</div>
+
+<script>
+  let cur = 1, total = 6;
+  function show(n) {
+    document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+    document.getElementById('s' + n).classList.add('active');
+    cur = n;
+  }
+  function go(d) {
+    let next = cur + d;
+    if (next >= 1 && next <= total) show(next);
+  }
+  document.addEventListener('keydown', e => {
+    if (['ArrowRight','ArrowDown',' '].includes(e.key)) { e.preventDefault(); go(1); }
+    if (['ArrowLeft','ArrowUp'].includes(e.key))        { e.preventDefault(); go(-1); }
+  });
+</script>
+</body>
+</html>
